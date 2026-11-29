@@ -2,6 +2,25 @@
 
 All notable changes to fastfetch-tweak-tool are documented here.
 
+## 2026.11.29
+
+### What Changed
+- **No local IP from the tool's defaults.** With no user config, the tool started from `fastfetch --gen-config`,
+  which lists `localip`; the first save wrote that list to `~/.config/fastfetch/config.jsonc`, which then overrode
+  the system config KiroTux ships without the IP (kiro-wayland-dotfiles 2026-11-29). Seen on riker (KiroTux Niri
+  Noctalia): `ff` showed the LAN address again after the tool had run.
+- **Reset to Kiro default** no longer adds the `localip` ("network") line either (same change as kiro-dot-files and
+  ATT). Local IP stays available as an option for users who want it.
+
+### Technical Details
+- `builtin_default_model()` first reads the system config fastfetch falls back to (`/etc/xdg/fastfetch/config.jsonc`,
+  then `/etc/fastfetch/config.jsonc`); only without one does it run `--gen-config`, and then drops `localip`.
+- `data/fastfetch/config.jsonc`: the 5-line `localip` block removed (the file still differs from kiro-dot-files' copy elsewhere).
+
+### Files Modified
+- `usr/share/fastfetch-tweak-tool/ff_config.py`, `usr/share/fastfetch-tweak-tool/data/fastfetch/config.jsonc`,
+  `CHANGELOG.md`
+
 ## 2026.10.31
 
 ### What Changed

@@ -30,6 +30,7 @@ _PRESET_SEARCH_DIRS = [
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 KIRO_DEFAULT = os.path.join(BASE_DIR, "data", "fastfetch", "config.jsonc")
+SYSTEM_CONFIGS = ("/etc/xdg/fastfetch/config.jsonc", "/etc/fastfetch/config.jsonc")
 NERD_ICONS_PATH = os.path.join(BASE_DIR, "data", "nerd_icons.json")
 
 SCHEMA_URL = "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json"
@@ -163,17 +164,35 @@ def restore_backup():
     return True
 
 
+def _read_system_config():
+    """Return the parsed system-wide config fastfetch falls back to, or None."""
+    for path in SYSTEM_CONFIGS:
+        if os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    return json.loads(strip_jsonc(f.read()))
+            except (OSError, ValueError) as e:
+                log.debug_print(f"System config {path} unusable: {e}")
+    return None
+
+
 def builtin_default_model():
-    """Return fastfetch's built-in default (what it shows without a config), or an empty model."""
-    with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, "default.jsonc")
-        _run_fastfetch(["--gen-config", path])
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                data = json.loads(strip_jsonc(f.read()))
-        except (OSError, ValueError) as e:
-            log.debug_print(f"fastfetch --gen-config unusable: {e}")
-            return _empty_model()
+    """Return what fastfetch shows without a user config, or an empty model."""
+    # A system config (KiroTux ships one without localip) is what fastfetch really shows; --gen-config ignores it,
+    # and saving that list would put the local IP back into the user's config.
+    data = _read_system_config()
+    if data is None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "default.jsonc")
+            _run_fastfetch(["--gen-config", path])
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.loads(strip_jsonc(f.read()))
+            except (OSError, ValueError) as e:
+                log.debug_print(f"fastfetch --gen-config unusable: {e}")
+                return _empty_model()
+        if isinstance(data, dict) and isinstance(data.get("modules"), list):
+            data["modules"] = [m for m in data["modules"] if m != "localip"]
     if not isinstance(data, dict):
         return _empty_model()
     data.setdefault("logo", {})
