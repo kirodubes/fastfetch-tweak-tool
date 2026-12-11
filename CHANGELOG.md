@@ -2,6 +2,23 @@
 
 All notable changes to fastfetch-tweak-tool are documented here.
 
+## 2026.12.11 — A Kiro icon of its own
+
+### What Changed
+- The app has its own icon: a white `>_` prompt with three info bars, on a purple disc. It borrowed the `utilities-terminal` icon before,
+  so the menu showed it as a plain terminal.
+  Alacritty-, Fish- and Fastfetch-tweak-tool now share one icon family, also in the Calamares install slideshow.
+
+### Technical Details
+- `Icon=fastfetch-tweak-tool` in the desktop entry and its template `po/fastfetch-tweak-tool.desktop.in`, so `po/make-mo.sh`
+  keeps it. Surfn Kiro (flat disc) and neo-candy (candy line) ship their own version under that name; the app
+  ships the flat Surfn one in hicolor as the fallback for every other icon theme.
+
+### Files Modified
+- `usr/share/applications/fastfetch-tweak-tool.desktop`
+- `po/fastfetch-tweak-tool.desktop.in`
+- `usr/share/icons/hicolor/scalable/apps/fastfetch-tweak-tool.svg` (new)
+
 ## 2026.11.29
 
 ### What Changed
