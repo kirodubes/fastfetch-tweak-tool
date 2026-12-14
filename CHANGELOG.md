@@ -8,10 +8,13 @@ All notable changes to fastfetch-tweak-tool are documented here.
 - New Kiro art logo **kiro-small**: a 7-line K drawn with slashes, in Kiro blue with the green wedge. It is the
   default in the bundled Kiro config. The older kiro-color-24 and kiro-color-40 pictures can still be picked under
   Logo → Type → Kiro art.
-- The bundled Kiro config starts the logo 3 lines down (`logo.padding.top` 3, was 1), so the small logo sits in the
-  middle next to the info box.
+- **No box frame any more:** the info lines stand on their own, so the whole output fits in a half-screen
+  terminal (the 75-column frame needed about 91 columns and wrapped). The logo starts 2 lines down
+  (`logo.padding.top` 2, was 1), and colors follows memory directly.
 
 ### Technical Details
+- Frame removed from `config.jsonc`: the two `display.constants` border strings, the `{$2}` prefix on every key,
+  the `╔╗` title format with its `\u001b[76D` cursor jump, the `╠╣` divider and the `╚╝` closing line.
 - `data/ascii/kiro-small.txt` carries its colours as 24-bit escapes, like the other Kiro art files, so it needs no
   `logo.color` keys. The Kiro art dropdown lists every `.txt` in `data/ascii/`, so no code change was needed.
 
