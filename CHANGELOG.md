@@ -2,6 +2,21 @@
 
 All notable changes to fastfetch-tweak-tool are documented here.
 
+## 2026.12.14 — A new small Kiro logo
+
+### What Changed
+- New Kiro art logo **kiro-small**: a 7-line K drawn with slashes, in Kiro blue with the green wedge. It is the
+  default in the bundled Kiro config. The older kiro-color-24 and kiro-color-40 pictures can still be picked under
+  Logo → Type → Kiro art.
+
+### Technical Details
+- `data/ascii/kiro-small.txt` carries its colours as 24-bit escapes, like the other Kiro art files, so it needs no
+  `logo.color` keys. The Kiro art dropdown lists every `.txt` in `data/ascii/`, so no code change was needed.
+
+### Files Modified
+- `usr/share/fastfetch-tweak-tool/data/ascii/kiro-small.txt` (new)
+- `usr/share/fastfetch-tweak-tool/data/fastfetch/config.jsonc`
+
 ## 2026.12.11 — A Kiro icon of its own
 
 ### What Changed
