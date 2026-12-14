@@ -8,6 +8,8 @@ All notable changes to fastfetch-tweak-tool are documented here.
 - New Kiro art logo **kiro-small**: a 7-line K drawn with slashes, in Kiro blue with the green wedge. It is the
   default in the bundled Kiro config. The older kiro-color-24 and kiro-color-40 pictures can still be picked under
   Logo → Type → Kiro art.
+- The bundled Kiro config starts the logo 4 lines down (`logo.padding.top` 4, was 1), so the small logo sits in the
+  middle next to the info box.
 
 ### Technical Details
 - `data/ascii/kiro-small.txt` carries its colours as 24-bit escapes, like the other Kiro art files, so it needs no
