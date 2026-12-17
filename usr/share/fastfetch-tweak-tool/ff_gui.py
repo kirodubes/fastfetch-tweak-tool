@@ -11,7 +11,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Gdk, GdkPixbuf, GLib, GObject, Gtk  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk  # noqa: E402
 
 try:
     gi.require_version("Vte", "3.91")
@@ -250,8 +250,39 @@ _FUNDING = [
 ]
 
 
-def _open_url(parent, url):
-    Gtk.UriLauncher.new(url).launch(parent, None, None)
+# Last resort when neither the default handler nor xdg-open opens a URL (same list as ATT's _KNOWN_BROWSERS).
+_BROWSERS = ("firefox", "chromium", "brave", "librewolf", "vivaldi", "opera", "google-chrome-stable", "falkon",
+             "qutebrowser", "epiphany", "thorium-browser")
+
+
+def _open_url(_parent, url):
+    # Not Gtk.UriLauncher: it asks the xdg-desktop-portal, which in a bare X11 WM session often has no working
+    # OpenURI backend, and then nothing opens and nothing is reported (2026-12-17, Get Premium on Ko-fi on awesome).
+    try:
+        if Gio.AppInfo.launch_default_for_uri(url, None):
+            return
+    except GLib.Error as error:
+        log.log_warn(f"No default browser opened {url}: {error.message}")
+    threading.Thread(target=_open_url_fallback, args=(url,), daemon=True).start()
+
+
+def _open_url_fallback(url):
+    # xdg-open without a desktop waits for the browser it starts: still running after 5 s means it opened.
+    for command in (["xdg-open", url], *([browser, url] for browser in _BROWSERS)):
+        if not shutil.which(command[0]):
+            continue
+        try:
+            process = subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if process.wait(timeout=5) == 0:
+                return
+        except subprocess.TimeoutExpired:
+            return
+        except OSError as error:
+            log.log_warn(f"{command[0]} failed for {url}: {error}")
+            continue
+        log.log_warn(f"{command[0]} could not open {url}")
+    log.log_error(f"No browser found to open {url}")
 
 
 def _show_support_dialog(window):
